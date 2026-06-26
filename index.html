@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercadinho Estrela — Painel de Gestão</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3b82f6"/>
+            <stop offset="1" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="48" fill="url(#logoGrad)"/>
+        <path d="M50 18 L59 42 L84 42 L64 57 L72 82 L50 67 L28 82 L36 57 L16 42 L41 42 Z" fill="#ffffff"/>
+      </svg>
+      <div>
+        <p class="brand-name">Mercadinho Estrela</p>
+        <p class="brand-tag">Painel de Gestão</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" class="icon"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="produtos">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        Produtos
+      </button>
+      <button class="nav-item" data-view="termos">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+        Termos
+      </button>
+    </nav>
+
+    <label class="theme-switch" title="Alternar tema claro/escuro">
+      <svg viewBox="0 0 24 24" class="icon icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M5 19l1.4-1.4"/></svg>
+      <input type="checkbox" id="themeToggle">
+      <span class="switch-track"><span class="switch-thumb"></span></span>
+      <svg viewBox="0 0 24 24" class="icon icon-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </label>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <h2 id="viewTitle">Dashboard</h2>
+      <div class="topbar-actions" id="produtosActions" hidden>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Buscar produto...">
+        </div>
+        <button class="btn btn-primary" id="btnNovoProduto">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+          Novo Produto
+        </button>
+      </div>
+    </header>
+
+    <section id="view-dashboard" class="view">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="panels-grid">
+        <div class="panel">
+          <h3>Vendas da semana</h3>
+          <div class="chart" id="weekChart"></div>
+        </div>
+        <div class="panel">
+          <h3>
+            <svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M12 2 2 21h20L12 2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+            Estoque baixo
+          </h3>
+          <ul class="alert-list" id="lowStockList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-produtos" class="view" hidden>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>Produto</th><th>Categoria</th><th>Qtd.</th><th>Valor</th><th>Estoque</th><th></th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+        <p class="empty-state" id="emptyState" hidden>Nenhum produto encontrado.</p>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: Termos e Condições ===== -->
+    <section id="view-termos" class="view" hidden>
+      <div class="termos-wrap">
+
+        <!-- Botão tema dentro dos termos -->
+        <div class="termos-theme-bar">
+          <label class="termos-theme-switch" title="Alternar tema claro/escuro">
+            <svg viewBox="0 0 24 24" class="icon icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M5 19l1.4-1.4"/></svg>
+            <input type="checkbox" id="themeToggleTermos">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <svg viewBox="0 0 24 24" class="icon icon-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          </label>
+          <span class="termos-theme-label">Modo escuro</span>
+        </div>
+
+        <h1 class="termos-titulo">Termos e Condições de Uso e Compra</h1>
+        <p class="termos-updated">
+          <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Última atualização: 25 de junho de 2026
+        </p>
+
+        <div class="termos-intro">
+          Bem-vindo(a) ao <strong>Mercadinho Estrela</strong>. Estes Termos e Condições estabelecem as regras para a compra de produtos em nossa loja física e/ou em nossos canais de atendimento telefônico e digital (como WhatsApp). Ao realizar uma compra conosco, o cliente concorda com as condições descritas abaixo.
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>
+            1. Produtos e Preços
+          </h2>
+          <ul class="termos-list">
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg><div><strong>Disponibilidade:</strong> Todos os produtos expostos em nossas prateleiras ou divulgados em nossas redes sociais estão sujeitos à disponibilidade de estoque.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><strong>Preços:</strong> Os preços praticados podem sofrer alterações sem aviso prévio. Em caso de divergência entre o preço na prateleira e o preço no caixa, prevalecerá o <strong>menor valor</strong>, conforme determina o Código de Defesa do Consumidor.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><div><strong>Imagens:</strong> As imagens utilizadas em nossas divulgações são meramente ilustrativas.</div></li>
+          </ul>
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            2. Formas de Pagamento
+          </h2>
+          <p class="termos-p">Aceitamos as seguintes formas de pagamento em nosso estabelecimento:</p>
+          <ul class="termos-list">
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div>Dinheiro em espécie</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><div>Cartões de Débito e Crédito</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><path d="M13 13h2v2h-2zM17 13h4v4h-4zM13 17h2v4h-2z"/></svg><div>PIX (chave oficial ou QR Code disponível no caixa)</div></li>
+          </ul>
+          <div class="termos-nota">
+            <svg viewBox="0 0 24 24" class="icon" style="fill:none;stroke:currentColor;stroke-width:1.8;flex-shrink:0;width:18px;height:18px"><path d="M12 2 2 21h20L12 2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+            Não aceitamos cheques e não trabalhamos com crediário informal ("fiado"), salvo exceções aprovadas pela gerência.
+          </div>
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 0 0 5 5.3L1 10m22 4-4 4.7A9 9 0 0 1 3.5 15"/></svg>
+            3. Política de Trocas e Devoluções
+          </h2>
+          <p class="termos-p">Nosso objetivo é garantir a satisfação dos clientes e da nossa comunidade:</p>
+          <ul class="termos-list">
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><div><strong>Produtos Defeituosos ou Vencidos:</strong> Troca ou reembolso integral imediatamente, mediante cupom fiscal.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><div><strong>Produtos Perecíveis:</strong> Não realizamos trocas de carnes, frios, laticínios, frutas e verduras após saída do estabelecimento, salvo problemas na abertura.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><div><strong>Desistência:</strong> Produtos não perecíveis lacrados podem ser trocados por outro item em até <strong>7 dias</strong>, com cupom fiscal.</div></li>
+          </ul>
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="1"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+            4. Entregas em Domicílio (Delivery)
+          </h2>
+          <ul class="termos-list">
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg><div>Entregas restritas a um raio predeterminado da loja física.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div>Taxa de entrega informada no momento do pedido.</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div>Prazo estimado — pode variar por clima, trânsito ou volume de pedidos.</div></li>
+          </ul>
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            5. Privacidade e Proteção de Dados
+          </h2>
+          <p class="termos-p">Ao se cadastrar, o cliente concorda em fornecer dados básicos. O Mercadinho Estrela se compromete a:</p>
+          <ul class="termos-list">
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><div>Utilizar os dados exclusivamente para prestação do serviço ou comunicação de ofertas (se autorizado).</div></li>
+            <li><svg viewBox="0 0 24 24" class="icon icon-sm t-icon" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div>Não vender, alugar ou compartilhar dados de clientes com terceiros.</div></li>
+          </ul>
+        </div>
+
+        <div class="termos-section">
+          <h2 class="termos-h2">
+            <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3.08 4.18 2 2 0 0 1 5.07 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.71 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.71A2 2 0 0 1 23 16.92z"/></svg>
+            6. Contato e Atendimento
+          </h2>
+          <div class="termos-contatos">
+            <div class="termos-contato-item">
+              <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg>
+              <div><strong>Endereço</strong><span>Rua das Flores, Palotina - PR</span></div>
+            </div>
+            <div class="termos-contato-item">
+              <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3.08 4.18 2 2 0 0 1 5.07 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.71 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.71A2 2 0 0 1 23 16.92z"/></svg>
+              <div><strong>Telefone / WhatsApp</strong><span>44 8765-0087</span></div>
+            </div>
+            <div class="termos-contato-item">
+              <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+              <div><strong>E-mail</strong><span>mercadinhoestrela@gmail.com.br</span></div>
+            </div>
+            <div class="termos-contato-item">
+              <svg viewBox="0 0 24 24" class="icon icon-sm" style="fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <div><strong>Horário</strong><span>Seg–Sex 08h–18h · Sáb 08h–12h</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- fim .termos-wrap -->
+    </section>
+  </main>
+</div>
+
+<!-- Modal: adicionar / editar produto -->
+<div class="modal-overlay" id="productModal" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h3 id="modalTitle">Novo Produto</h3>
+      <button class="icon-btn" id="closeModal" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <form id="productForm">
+      <input type="hidden" id="prodId">
+      <div class="field">
+        <label for="prodNome">Nome do produto</label>
+        <input type="text" id="prodNome" required placeholder="Ex: Arroz Tipo 1 5kg">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="prodCategoria">Categoria</label>
+          <select id="prodCategoria" required>
+            <option value="">Selecione...</option>
+            <option value="alimentos">Alimentos</option>
+            <option value="bebidas">Bebidas</option>
+            <option value="limpeza">Limpeza</option>
+            <option value="higiene">Higiene</option>
+            <option value="eletronicos">Eletrônicos</option>
+            <option value="papelaria">Papelaria</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prodData">Data de cadastro</label>
+          <input type="date" id="prodData" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="prodQuantidade">Quantidade</label>
+          <input type="number" id="prodQuantidade" min="0" required placeholder="0">
+        </div>
+        <div class="field">
+          <label for="prodValor">Valor (R$)</label>
+          <input type="number" id="prodValor" min="0" step="0.01" required placeholder="0,00">
+        </div>
+      </div>
+      <div class="field">
+        <label for="prodDescricao">Descrição (opcional)</label>
+        <textarea id="prodDescricao" rows="3" placeholder="Detalhes do produto..."></textarea>
+      </div>
+
+      <!-- Aceite de Termos -->
+      <div class="termos-check-wrap">
+        <input type="checkbox" id="aceitoTermos" required>
+        <label class="termos-check-label" for="aceitoTermos">
+          Li e concordo com os <a href="#" id="linkTermos" class="termos-link-inline">Termos e Condições</a> do Mercadinho Estrela antes de salvar este produto.
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelModal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Produto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: confirmar exclusão -->
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal modal-sm">
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancel" type="button">Cancelar</button>
+      <button class="btn btn-danger" id="confirmOk" type="button">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  <p><strong>Gabriel Henrique Feyh</strong></p>
+  <p>Turma: 2ºC DS &nbsp;|&nbsp; Curso: Front-end &nbsp;|&nbsp; Ano Letivo: 2026</p>
+</footer>
+
+<script>
+/* ===== Ícones reutilizados em JS ===== */
+const ICONES = {
+  editar: '<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  excluir: '<svg viewBox="0 0 24 24" class="icon icon-sm"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" class="icon"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  box: '<svg viewBox="0 0 24 24" class="icon"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" class="icon"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>',
+  setaCima: '<svg viewBox="0 0 24 24" class="icon-sm" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  setaBaixo: '<svg viewBox="0 0 24 24" class="icon-sm" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+};
+
+const NOMES_CATEGORIA = {
+  alimentos: 'Alimentos', bebidas: 'Bebidas', limpeza: 'Limpeza', higiene: 'Higiene',
+  eletronicos: 'Eletrônicos', papelaria: 'Papelaria', outros: 'Outros',
+};
+
+const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const VENDAS_SEMANA = [680.40, 820.50, 945.20, 1102.75, 875.40, 1320.90, 1580.30]; // mock, índice = getDay()
+
+const PRODUTOS_INICIAIS = [
+  { id: 1, nome: 'Arroz Tipo 1 5kg', categoria: 'alimentos', quantidade: 120, valor: 24.90, data: '2026-03-02', descricao: '' },
+  { id: 2, nome: 'Feijão Carioca 1kg', categoria: 'alimentos', quantidade: 80, valor: 8.50, data: '2026-03-02', descricao: '' },
+  { id: 3, nome: 'Refrigerante Cola 2L', categoria: 'bebidas', quantidade: 60, valor: 7.99, data: '2026-03-05', descricao: '' },
+  { id: 4, nome: 'Suco de Uva 1L', categoria: 'bebidas', quantidade: 45, valor: 9.30, data: '2026-03-05', descricao: '' },
+  { id: 5, nome: 'Detergente Neutro', categoria: 'limpeza', quantidade: 100, valor: 2.49, data: '2026-03-10', descricao: '' },
+  { id: 6, nome: 'Desinfetante 1L', categoria: 'limpeza', quantidade: 0, valor: 6.80, data: '2026-03-10', descricao: '' },
+  { id: 7, nome: 'Sabonete Líquido', categoria: 'higiene', quantidade: 70, valor: 5.40, data: '2026-03-15', descricao: '' },
+  { id: 8, nome: 'Pasta de Dente 90g', categoria: 'higiene', quantidade: 90, valor: 4.20, data: '2026-03-15', descricao: '' },
+  { id: 9, nome: 'Fone de Ouvido Bluetooth', categoria: 'eletronicos', quantidade: 15, valor: 89.90, data: '2026-03-20', descricao: '' },
+  { id: 10, nome: 'Carregador USB-C', categoria: 'eletronicos', quantidade: 0, valor: 39.90, data: '2026-03-20', descricao: '' },
+  { id: 11, nome: 'Caderno Universitário', categoria: 'papelaria', quantidade: 200, valor: 12.75, data: '2026-03-22', descricao: '' },
+  { id: 12, nome: 'Caneta Esferográfica', categoria: 'papelaria', quantidade: 300, valor: 1.50, data: '2026-03-22', descricao: '' },
+];
+
+const CHAVE_STORAGE = 'mercadinho_produtos';
+let produtos = carregarProdutos();
+let editandoId = null;
+let excluindoId = null;
+
+function carregarProdutos() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_STORAGE);
+    return salvo ? JSON.parse(salvo) : JSON.parse(JSON.stringify(PRODUTOS_INICIAIS));
+  } catch { return JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)); }
+}
+function salvarProdutos() {
+  try { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(produtos)); } catch { /* sem storage disponível */ }
+}
+
+const fmtMoeda = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+const fmtData = iso => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+
+/* ===== Tema claro/escuro ===== */
+const themeToggle = document.getElementById('themeToggle');
+function aplicarTema(escuro) {
+  document.body.classList.toggle('tema-escuro', escuro);
+  themeToggle.checked = escuro;
+  const tt = document.getElementById('themeToggleTermos');
+  if (tt) tt.checked = escuro;
+}
+aplicarTema(localStorage.getItem('mercadinho_tema') === 'escuro');
+themeToggle.addEventListener('change', () => {
+  aplicarTema(themeToggle.checked);
+  localStorage.setItem('mercadinho_tema', themeToggle.checked ? 'escuro' : 'claro');
+});
+
+/* ===== Navegação entre views ===== */
+const titulos = { dashboard: 'Dashboard', produtos: 'Produtos', termos: 'Termos e Condições' };
+const todasViews = ['dashboard', 'produtos', 'termos'];
+
+function navegarPara(view) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('is-active', b.dataset.view === view));
+  todasViews.forEach(v => { document.getElementById('view-' + v).hidden = v !== view; });
+  document.getElementById('produtosActions').hidden = view !== 'produtos';
+  document.getElementById('viewTitle').textContent = titulos[view];
+  if (view === 'dashboard') renderDashboard();
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => navegarPara(btn.dataset.view));
+});
+
+// Link "Termos e Condições" dentro do modal abre a view de termos
+document.getElementById('linkTermos').addEventListener('click', e => {
+  e.preventDefault();
+  fecharModalProduto();
+  navegarPara('termos');
+});
+
+// Toggle de tema dentro da página de termos sincronizado com o principal
+const themeToggleTermos = document.getElementById('themeToggleTermos');
+themeToggleTermos.addEventListener('change', () => {
+  aplicarTema(themeToggleTermos.checked);
+  localStorage.setItem('mercadinho_tema', themeToggleTermos.checked ? 'escuro' : 'claro');
+});
+
+/* ===== Dashboard ===== */
+function renderDashboard() {
+  const hojeIdx = new Date().getDay();
+  const ontemIdx = (hojeIdx + 6) % 7;
+  const vendasHoje = VENDAS_SEMANA[hojeIdx];
+  const variacao = ((vendasHoje - VENDAS_SEMANA[ontemIdx]) / VENDAS_SEMANA[ontemIdx]) * 100;
+  const totalSemana = VENDAS_SEMANA.reduce((a, b) => a + b, 0);
+  const estoqueTotal = produtos.reduce((a, p) => a + Number(p.quantidade), 0);
+  const subiu = variacao >= 0;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-icon">${ICONES.bag}</div>
+      <div>
+        <p class="kpi-label">Vendas hoje</p>
+        <p class="kpi-value">${fmtMoeda(vendasHoje)}</p>
+        <p class="kpi-sub ${subiu ? 'up' : 'down'}">${subiu ? ICONES.setaCima : ICONES.setaBaixo} ${Math.abs(variacao).toFixed(1)}% vs ontem</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">${ICONES.box}</div>
+      <div>
+        <p class="kpi-label">Estoque total</p>
+        <p class="kpi-value">${estoqueTotal.toLocaleString('pt-BR')} un.</p>
+        <p class="kpi-sub">em ${produtos.length} produtos cadastrados</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">${ICONES.trend}</div>
+      <div>
+        <p class="kpi-label">Vendas da semana</p>
+        <p class="kpi-value">${fmtMoeda(totalSemana)}</p>
+        <p class="kpi-sub">Seg a Dom</p>
+      </div>
+    </div>`;
+
+  const max = Math.max(...VENDAS_SEMANA);
+  document.getElementById('weekChart').innerHTML = VENDAS_SEMANA.map((v, i) => `
+    <div class="bar-col">
+      <div class="bar ${i === hojeIdx ? 'is-today' : ''}" style="height:${(v / max) * 100}%" title="${fmtMoeda(v)}"></div>
+      <span class="bar-day">${DIAS_SEMANA[i]}</span>
+    </div>`).join('');
+
+  const baixoEstoque = produtos.filter(p => Number(p.quantidade) <= 15);
+  const lista = document.getElementById('lowStockList');
+  lista.innerHTML = baixoEstoque.length
+    ? baixoEstoque.map(p => `<li><span>${p.nome}</span><span class="qtd">${p.quantidade} un.</span></li>`).join('')
+    : '<li class="empty">Nenhum produto com estoque baixo 🎉</li>';
+}
+
+/* ===== Tabela de produtos ===== */
+function renderProdutos() {
+  const termo = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(termo));
+  const corpo = document.getElementById('productsBody');
+
+  corpo.innerHTML = filtrados.map(p => `
+    <tr>
+      <td>${p.nome}</td>
+      <td><span class="badge badge-categoria">${NOMES_CATEGORIA[p.categoria] || p.categoria}</span></td>
+      <td>${p.quantidade}</td>
+      <td>${fmtMoeda(Number(p.valor))}</td>
+      <td><span class="badge ${p.quantidade > 0 ? 'badge-ok' : 'badge-no'}">${p.quantidade > 0 ? 'Em estoque' : 'Esgotado'}</span></td>
+      <td class="row-actions">
+        <button class="icon-btn" data-editar="${p.id}" aria-label="Editar">${ICONES.editar}</button>
+        <button class="icon-btn danger" data-excluir="${p.id}" aria-label="Excluir">${ICONES.excluir}</button>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('emptyState').hidden = filtrados.length > 0;
+}
+
+document.getElementById('searchInput').addEventListener('input', renderProdutos);
+
+document.getElementById('productsBody').addEventListener('click', e => {
+  const editId = e.target.closest('[data-editar]')?.dataset.editar;
+  const delId = e.target.closest('[data-excluir]')?.dataset.excluir;
+  if (editId) abrirModalProduto(produtos.find(p => p.id == editId));
+  if (delId) abrirConfirmacao(Number(delId));
+});
+
+/* ===== Modal: novo / editar produto ===== */
+const modalProduto = document.getElementById('productModal');
+const formProduto = document.getElementById('productForm');
+
+function abrirModalProduto(produto = null) {
+  editandoId = produto ? produto.id : null;
+  document.getElementById('modalTitle').textContent = produto ? 'Editar Produto' : 'Novo Produto';
+  document.getElementById('prodNome').value = produto?.nome || '';
+  document.getElementById('prodCategoria').value = produto?.categoria || '';
+  document.getElementById('prodQuantidade').value = produto?.quantidade ?? '';
+  document.getElementById('prodValor').value = produto?.valor ?? '';
+  document.getElementById('prodData').value = produto?.data || new Date().toISOString().slice(0, 10);
+  document.getElementById('prodDescricao').value = produto?.descricao || '';
+  document.getElementById('aceitoTermos').checked = false;
+  modalProduto.hidden = false;
+}
+function fecharModalProduto() { modalProduto.hidden = true; formProduto.reset(); document.getElementById('aceitoTermos').checked = false; }
+
+document.getElementById('btnNovoProduto').addEventListener('click', () => abrirModalProduto());
+document.getElementById('closeModal').addEventListener('click', fecharModalProduto);
+document.getElementById('cancelModal').addEventListener('click', fecharModalProduto);
+modalProduto.addEventListener('click', e => { if (e.target === modalProduto) fecharModalProduto(); });
+
+formProduto.addEventListener('submit', e => {
+  e.preventDefault();
+  const dados = {
+    nome: document.getElementById('prodNome').value.trim(),
+    categoria: document.getElementById('prodCategoria').value,
+    quantidade: Number(document.getElementById('prodQuantidade').value),
+    valor: Number(document.getElementById('prodValor').value),
+    data: document.getElementById('prodData').value,
+    descricao: document.getElementById('prodDescricao').value.trim(),
+  };
+
+  if (editandoId) {
+    const i = produtos.findIndex(p => p.id === editandoId);
+    produtos[i] = { ...produtos[i], ...dados };
+    mostrarToast('Produto atualizado com sucesso!');
+  } else {
+    produtos.push({ id: Date.now(), ...dados });
+    mostrarToast('Produto cadastrado com sucesso!');
+  }
+
+  salvarProdutos();
+  fecharModalProduto();
+  renderProdutos();
+  renderDashboard();
+});
+
+/* ===== Modal: confirmar exclusão ===== */
+const modalConfirm = document.getElementById('confirmModal');
+function abrirConfirmacao(id) {
+  excluindoId = id;
+  const produto = produtos.find(p => p.id === id);
+  document.getElementById('confirmText').textContent = `Excluir "${produto.nome}"? Essa ação não pode ser desfeita.`;
+  modalConfirm.hidden = false;
+}
+document.getElementById('confirmCancel').addEventListener('click', () => modalConfirm.hidden = true);
+modalConfirm.addEventListener('click', e => { if (e.target === modalConfirm) modalConfirm.hidden = true; });
+document.getElementById('confirmOk').addEventListener('click', () => {
+  produtos = produtos.filter(p => p.id !== excluindoId);
+  salvarProdutos();
+  modalConfirm.hidden = true;
+  renderProdutos();
+  renderDashboard();
+  mostrarToast('Produto excluído.');
+});
+
+/* ===== Toast ===== */
+let toastTimeout;
+function mostrarToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('is-visible');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 2500);
+}
+
+/* ===== Inicialização ===== */
+renderDashboard();
+renderProdutos();
+
+</script>
+</body>
+</html>
